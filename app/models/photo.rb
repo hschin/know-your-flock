@@ -1,6 +1,4 @@
 class Photo < ApplicationRecord
-  acts_as_tenant :organisation, through: :service
-
   belongs_to :service
   has_one_attached :image
 

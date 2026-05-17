@@ -47,6 +47,4 @@
   </div>
 </div>
 
-<%= turbo_frame_tag "service_totals_#{@service.id}" do %>
-  <%= render "services/totals", service: @service %>
-<% end %>
+<%= render "services/totals", service: @service %>

@@ -1,0 +1,36 @@
+<turbo-frame id="service_totals_<%= service.id %>">
+  <div class="bg-white rounded-xl border border-amber-100 p-4">
+    <div class="flex items-center justify-between">
+      <div class="flex gap-8">
+        <div class="text-center">
+          <div class="text-2xl font-bold text-amber-700"><%= service.total_ai_count %></div>
+          <div class="text-xs text-gray-500 mt-1">AI Total</div>
+        </div>
+        <div class="text-center">
+          <div class="text-2xl font-bold text-gray-700"><%= service.total_manual_count.nonzero? || "—" %></div>
+          <div class="text-xs text-gray-500 mt-1">Manual Total</div>
+        </div>
+        <% ai = service.total_ai_count; manual = service.total_manual_count %>
+        <% if ai > 0 && manual > 0 %>
+          <div class="text-center">
+            <% delta = ((ai - manual).abs.to_f / manual * 100).round(1) %>
+            <div class="text-2xl font-bold <%= delta <= 5 ? 'text-green-600' : delta <= 15 ? 'text-amber-500' : 'text-red-500' %>">
+              ±<%= delta %>%
+            </div>
+            <div class="text-xs text-gray-500 mt-1">Accuracy Delta</div>
+          </div>
+        <% end %>
+      </div>
+
+      <button data-controller="copy-summary"
+              data-copy-summary-ai-value="<%= service.total_ai_count %>"
+              data-copy-summary-manual-value="<%= service.total_manual_count %>"
+              data-copy-summary-name-value="<%= service.name %>"
+              data-copy-summary-date-value="<%= service.service_date.strftime("%d %b %Y") %>"
+              data-action="click->copy-summary#copy"
+              class="text-sm text-gray-500 hover:text-amber-700 border border-gray-200 rounded-lg px-3 py-1.5 transition-colors">
+        Copy Summary
+      </button>
+    </div>
+  </div>
+</turbo-frame>
