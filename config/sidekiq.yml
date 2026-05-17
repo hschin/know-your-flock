@@ -1,0 +1,4 @@
+:concurrency: 5
+:queues:
+  - [vision, 2]
+  - [default, 1]
