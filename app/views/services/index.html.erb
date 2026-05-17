@@ -1,0 +1,54 @@
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold text-gray-800">Services</h1>
+  <%= link_to "New Service", new_service_path,
+      class: "bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors" %>
+</div>
+
+<% if @services.empty? %>
+  <div class="bg-white rounded-xl border border-amber-100 p-12 text-center text-gray-500">
+    <p class="text-lg mb-2">No services yet</p>
+    <p class="text-sm">Create your first service to start tracking attendance.</p>
+  </div>
+<% else %>
+  <div class="bg-white rounded-xl border border-amber-100 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-amber-50 text-gray-600">
+        <tr>
+          <th class="text-left px-4 py-3 font-medium">Date</th>
+          <th class="text-left px-4 py-3 font-medium">Service</th>
+          <th class="text-center px-4 py-3 font-medium">Photos</th>
+          <th class="text-center px-4 py-3 font-medium">AI Count</th>
+          <th class="text-center px-4 py-3 font-medium">Accuracy</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <% @services.each do |service| %>
+          <tr class="hover:bg-amber-50/50 transition-colors">
+            <td class="px-4 py-3 text-gray-500"><%= service.service_date.strftime("%d %b %Y") %></td>
+            <td class="px-4 py-3 font-medium">
+              <%= link_to service.name, service_path(service), class: "hover:text-amber-700" %>
+            </td>
+            <td class="px-4 py-3 text-center text-gray-500"><%= service.photos.count %></td>
+            <td class="px-4 py-3 text-center font-mono">
+              <%= service.total_ai_count.nonzero? || "—" %>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <% status = service.accuracy_status %>
+              <% if status == :good %>
+                <span class="inline-block w-2 h-2 rounded-full bg-green-400" title="Within 5%"></span>
+              <% elsif status == :warning %>
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-400" title="Within 15%"></span>
+              <% elsif status == :poor %>
+                <span class="inline-block w-2 h-2 rounded-full bg-red-400" title="Over 15% difference"></span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <%= link_to "View", service_path(service), class: "text-amber-600 hover:text-amber-700 text-xs" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

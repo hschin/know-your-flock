@@ -6,7 +6,7 @@ module Vision
       DEFAULT_MODEL = "claude-sonnet-4-6"
 
       def count(image_blob)
-        model = @config.model_name.presence || DEFAULT_MODEL
+        model = @config.vision_model_name.presence || DEFAULT_MODEL
         api_key = @config.api_key
 
         raise Vision::ProviderError, "Claude API key is not configured" if api_key.blank?

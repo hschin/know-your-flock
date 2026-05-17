@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_17_151741) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_17_152500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,10 +94,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_17_151741) do
     t.string "encrypted_api_key"
     t.string "encrypted_api_key_iv"
     t.string "endpoint_url"
-    t.string "model_name"
     t.bigint "organisation_id", null: false
     t.integer "provider"
     t.datetime "updated_at", null: false
+    t.string "vision_model_name"
     t.index ["organisation_id"], name: "index_vision_provider_configs_on_organisation_id"
   end
 

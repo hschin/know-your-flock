@@ -14,7 +14,7 @@ class AnalysePhotoJob < ApplicationJob
 
     photo.update!(
       ai_count: count,
-      provider_used: "#{organisation.vision_provider_config.provider}/#{organisation.vision_provider_config.model_name.presence || "default"}",
+      provider_used: "#{organisation.vision_provider_config.provider}/#{organisation.vision_provider_config.vision_model_name.presence || "default"}",
       status: :done
     )
   rescue Vision::ProviderError => e

@@ -1,0 +1,66 @@
+<%= turbo_stream_from "photo_#{photo.id}" %>
+
+<%= turbo_frame_tag "photo_#{photo.id}" do %>
+  <div class="flex items-center gap-4 px-4 py-3">
+
+    <%# Thumbnail %>
+    <div class="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden bg-gray-100">
+      <% if photo.image.attached? %>
+        <%= image_tag photo.image.variant(resize_to_fill: [48, 48]), class: "w-full h-full object-cover" %>
+      <% else %>
+        <div class="w-full h-full flex items-center justify-center text-gray-300 text-xs">?</div>
+      <% end %>
+    </div>
+
+    <%# Filename %>
+    <div class="flex-1 min-w-0">
+      <p class="text-sm font-medium text-gray-700 truncate">
+        <%= photo.image.attached? ? photo.image.filename : "Uploading..." %>
+      </p>
+
+      <%# Accuracy delta %>
+      <% if photo.ai_count.present? && photo.manual_count.present? %>
+        <p class="text-xs text-gray-400 mt-0.5">
+          ±<%= photo.accuracy_delta&.round(1) %>% difference
+        </p>
+      <% end %>
+    </div>
+
+    <%# Status badge %>
+    <div class="flex-shrink-0">
+      <% case photo.status %>
+      <% when "pending", "queued" %>
+        <span class="inline-flex items-center gap-1 bg-gray-100 text-gray-500 text-xs font-medium rounded-full px-2.5 py-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+          Queued
+        </span>
+      <% when "analysing" %>
+        <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-600 text-xs font-medium rounded-full px-2.5 py-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          Analysing…
+        </span>
+      <% when "done" %>
+        <span class="inline-flex items-center gap-1 bg-green-50 text-green-700 text-xs font-medium rounded-full px-2.5 py-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+          <%= photo.ai_count %> people
+        </span>
+      <% when "error" %>
+        <span class="inline-flex items-center gap-1 bg-red-50 text-red-600 text-xs font-medium rounded-full px-2.5 py-1" title="<%= photo.error_message %>">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          Error
+        </span>
+      <% end %>
+    </div>
+
+    <%# Manual count input %>
+    <div class="flex-shrink-0 w-24"
+         data-controller="manual-count"
+         data-manual-count-url-value="<%= service_photo_path(photo.service_id, photo.id) %>">
+      <%= number_field_tag "photo[manual_count]", photo.manual_count,
+          min: 0, placeholder: "Manual",
+          class: "w-full border border-gray-200 rounded-lg px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-amber-300",
+          data: { manual_count_target: "input", action: "blur->manual-count#save keydown.enter->manual-count#save" } %>
+    </div>
+
+  </div>
+<% end %>

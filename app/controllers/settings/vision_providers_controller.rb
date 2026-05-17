@@ -24,7 +24,7 @@ module Settings
     private
 
     def vision_provider_params
-      params.require(:vision_provider_config).permit(:provider, :api_key, :model_name, :endpoint_url, :active)
+      params.require(:vision_provider_config).permit(:provider, :api_key, :vision_model_name, :endpoint_url, :active)
     end
   end
 end

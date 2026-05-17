@@ -8,7 +8,7 @@ module Vision
         api_key = @config.api_key
         raise Vision::ProviderError, "OpenAI API key is not configured" if api_key.blank?
 
-        model = @config.model_name.presence || DEFAULT_MODEL
+        model = @config.vision_model_name.presence || DEFAULT_MODEL
 
         client = ::OpenAI::Client.new(access_token: api_key)
 
