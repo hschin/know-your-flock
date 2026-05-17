@@ -22,7 +22,6 @@ gem "jbuilder"
 gem "devise"
 gem "acts_as_tenant"
 gem "attr_encrypted", "~> 4.0"
-gem "sidekiq"
 gem "faraday"
 gem "ruby-openai"
 

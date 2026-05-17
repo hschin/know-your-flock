@@ -3,16 +3,16 @@
 ## Stack
 - Ruby on Rails 8.1, PostgreSQL, Tailwind CSS (via tailwindcss-rails)
 - Hotwire (Turbo + Stimulus), importmap
-- Sidekiq + Redis for background jobs
+- Solid Queue for background jobs (PostgreSQL-backed, no Redis needed)
 - Devise for auth, acts_as_tenant for multi-tenancy, attr_encrypted for API keys
 - Active Storage (local disk in dev, S3 in prod)
 
 ## Local dev
 ```bash
-bin/dev          # starts web + tailwind watcher + sidekiq (Procfile.dev)
+bin/dev          # starts web + tailwind watcher + solid_queue worker (Procfile.dev)
 rails db:seed    # seeds: admin@example.com / password, Grace Community Church
 ```
-Redis must be running (`brew services start redis`).
+No Redis required — solid_queue uses PostgreSQL.
 
 ## Key files
 - `app/services/vision/` — provider abstraction (Claude, OpenAI, YOLOv8 stub)
