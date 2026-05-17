@@ -1,0 +1,46 @@
+# Know Your Flock — CLAUDE.md
+
+## Stack
+- Ruby on Rails 8.1, PostgreSQL, Tailwind CSS (via tailwindcss-rails)
+- Hotwire (Turbo + Stimulus), importmap
+- Sidekiq + Redis for background jobs
+- Devise for auth, acts_as_tenant for multi-tenancy, attr_encrypted for API keys
+- Active Storage (local disk in dev, S3 in prod)
+
+## Local dev
+```bash
+bin/dev          # starts web + tailwind watcher + sidekiq (Procfile.dev)
+rails db:seed    # seeds: admin@example.com / password, Grace Community Church
+```
+Redis must be running (`brew services start redis`).
+
+## Key files
+- `app/services/vision/` — provider abstraction (Claude, OpenAI, YOLOv8 stub)
+- `app/services/vision/provider_factory.rb` — routes to correct provider based on org config
+- `app/jobs/analyse_photo_job.rb` — queued to :vision queue; broadcasts Turbo Stream updates
+- `app/models/vision_provider_config.rb` — encrypted API key via attr_encrypted; column is `vision_model_name` (not `model_name` — reserved by AR)
+- `app/controllers/services/photos_controller.rb` — handles multi-file upload + manual count PATCH
+- `app/controllers/settings/vision_providers_controller.rb` — only updates api_key if non-blank
+
+## Architecture notes
+- Tenant set in `ApplicationController#set_tenant` from `current_user.organisation`
+- Photos are scoped through Service (no direct acts_as_tenant on Photo)
+- `_totals.html.erb` partial wraps itself in `<turbo-frame id="service_totals_<id>">` so broadcast_replace_to works
+- `_photo_row.html.erb` subscribes via `turbo_stream_from "photo_<id>"` and wraps in `turbo_frame_tag "photo_<id>"`
+- Job broadcasts to both `photo_<id>` and `service_<id>_totals` after each photo update
+- attr_encrypted uses `credentials.attr_encrypted_key` (32-char hex, set in credentials)
+
+## Column gotcha
+- `VisionProviderConfig#vision_model_name` (not `model_name` — ActiveRecord reserves `model_name`)
+
+## Credentials
+```
+attr_encrypted_key: "0515e254949fc2802580dc0e799e185c"
+```
+
+## TODO (outside MVP scope)
+- Password reset emails (mailer is stubbed)
+- Photo / service deletion UI
+- Multi-user invitations
+- Historical reporting / analytics
+- YOLOv8 self-hosted server implementation
