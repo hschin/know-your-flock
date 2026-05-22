@@ -6,7 +6,7 @@ module Vision
     #   POST <endpoint_url>/predict   (multipart/form-data, field: "image")
     #   Response: { "count": <integer>, "boxes": [{ "x": f, "y": f, "w": f, "h": f, "confidence": f }] }
     class YoloV8 < Vision::Base
-      def count(image_blob)
+      def analyse(image_blob)
         unless @config.endpoint_url.present?
           raise Vision::ProviderError, "YOLOv8 self-hosted provider not yet configured — set an endpoint URL in Settings."
         end
@@ -34,7 +34,7 @@ module Vision
         count = body["count"]
         raise Vision::ProviderError, "YOLOv8 response missing 'count'" unless count.is_a?(Integer)
 
-        count
+        Vision::Result.new(count: count, reasoning: nil)
       rescue JSON::ParserError => e
         raise Vision::ProviderError, "Failed to parse YOLOv8 response: #{e.message}"
       rescue Faraday::Error => e

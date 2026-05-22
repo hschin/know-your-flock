@@ -8,6 +8,6 @@ class ApplicationController < ActionController::Base
   private
 
   def set_tenant
-    set_current_tenant(current_user.organisation) if current_user
+    ActsAsTenant.current_tenant = current_user.organisation if current_user
   end
 end

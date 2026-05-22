@@ -4,7 +4,9 @@ module Vision
       @config = config
     end
 
-    def count(image_blob)
+    # Returns a Vision::Result with count (integer) and reasoning (string).
+    # Raises Vision::ProviderError on failure.
+    def analyse(image_blob)
       raise NotImplementedError
     end
 
@@ -23,7 +25,7 @@ module Vision
         6. If the two counts differ by more than 2, perform a third count and take the median.
 
         Respond ONLY with valid JSON and nothing else — no markdown, no explanation:
-        {"count": <integer>}
+        {"count": <integer>, "reasoning": "<one or two sentences explaining how you arrived at the count>"}
       PROMPT
     end
   end

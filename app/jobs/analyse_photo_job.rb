@@ -10,10 +10,11 @@ class AnalysePhotoJob < ApplicationJob
     broadcast_photo(photo)
 
     provider = Vision::ProviderFactory.for(organisation)
-    count = provider.count(photo.image.blob)
+    result = provider.analyse(photo.image.blob)
 
     photo.update!(
-      ai_count: count,
+      ai_count: result.count,
+      reasoning: result.reasoning,
       provider_used: "#{organisation.vision_provider_config.provider}/#{organisation.vision_provider_config.vision_model_name.presence || "default"}",
       status: :done
     )

@@ -5,7 +5,7 @@ module Vision
       API_URL = "https://api.anthropic.com/v1/messages"
       DEFAULT_MODEL = "claude-sonnet-4-6"
 
-      def count(image_blob)
+      def analyse(image_blob)
         model = @config.vision_model_name.presence || DEFAULT_MODEL
         api_key = @config.api_key
 
@@ -25,7 +25,7 @@ module Vision
           req.headers["content-type"] = "application/json"
           req.body = {
             model: model,
-            max_tokens: 200,
+            max_tokens: 512,
             messages: [
               {
                 role: "user",
@@ -48,7 +48,7 @@ module Vision
         end
 
         text = body.dig("content", 0, "text").to_s
-        parse_count(text)
+        parse_result(text)
       rescue JSON::ParserError => e
         raise Vision::ProviderError, "Failed to parse Claude response: #{e.message}"
       rescue Faraday::Error => e
@@ -57,12 +57,12 @@ module Vision
 
       private
 
-      def parse_count(text)
+      def parse_result(text)
         data = JSON.parse(text)
         count = data["count"]
         raise Vision::ProviderError, "Response missing 'count' key" unless count.is_a?(Integer)
 
-        count
+        Vision::Result.new(count: count, reasoning: data["reasoning"].to_s.presence)
       rescue JSON::ParserError
         raise Vision::ProviderError, "Claude did not return valid JSON: #{text.truncate(200)}"
       end
